@@ -1,5 +1,4 @@
-FROM php:8.2-fpm
-
+FROM php:8.3-fpm
 # 1. تثبيت المتطلبات الأساسية (إضافة procps لـ pgrep و netcat-openbsd لانتظار قاعدة البيانات)
 RUN apt-get update && apt-get install -y \
     libpq-dev libzip-dev zip unzip git curl pkg-config libbrotli-dev procps netcat-openbsd \
@@ -15,14 +14,14 @@ RUN docker-php-ext-install pdo pdo_pgsql zip pcntl bcmath \
 # 3. تثبيت Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
-
+WORKDIR /var/www/app
+RUN git config --global --add safe.directory /var/www/app
 # 4. نسخ ملفات المشروع
 COPY . .
 
 # 5. تثبيت المكتبات وتفعيل Octane
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+    && chown -R www-data:www-data /var/www/app/storage /var/www/app/bootstrap/cache
 
 # 6. إعداد الـ Entrypoint
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
