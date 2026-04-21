@@ -16,6 +16,8 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/app
 RUN git config --global --add safe.directory /var/www/app
+
+
 # 4. نسخ ملفات المشروع
 COPY . .
 
